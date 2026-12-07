@@ -1,0 +1,5 @@
+previous transverse offset 0,1,2 versus new transverse offset:
+[3, 6, 6]
+[3, 5, 6]
+[3, 6, 6]
+exact upper bound on Perron root 474658808525165/32475792083467 sufficient p < 0.0684192339848787

@@ -1,0 +1,258 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Ber}{\mathrm{Ber}}
+
+\title[Percolation of the planar contact process]{A finite criterion for non-percolation of the planar contact process and the bound $\lambda_p>0.444$}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Consider the nearest-neighbour contact process on $\Z^2$ with recovery rate one and infection rate $\lambda$ along each edge, and let $\lambda_p$ be the threshold above which the infected set under the upper invariant measure percolates. We give a finite test for non-percolation: if the probability that a wired box of side $3L$, run for $K$ single-site updates from full occupancy, is crossed from its central square to its boundary is below $1/(7+\sqrt{58})$, then the infected cluster of the origin has an exponentially decaying radius, and the same holds for all nearby rates. Comparing wired $4\times 4$ tiles with independent site percolation through their boundary connections, along two shifted tilings and an intermediate field, and certifying the comparison in exact integer arithmetic, we prove that the infected radius has an exponential tail at rate $0.444$, so that $\lambda_p>0.444$. The best rigorous lower bound we know of before this came from $\lambda_p\ge\lambda_c\ge 0.362$. Numerically $\lambda_c(\Z^2)\approx0.4122$, so the bound is above the numerical estimate of the survival threshold; whether $\lambda_c<\lambda_p$ on $\Z^2$ remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The contact process on $\Z^2$ with recovery rate one and infection rate $\lambda$ along each edge is the continuous-time Markov process on subsets of $\Z^2$ in which each infected site recovers at rate one and each healthy site becomes infected at rate $\lambda$ times its number of infected neighbours~\cite{Lig85,Lig99}. Run from the full configuration, the process decreases stochastically to the upper invariant measure $\bar\nu_\lambda$. Let $\lambda_c$ be the critical value for survival; then $\bar\nu_\lambda=\delta_\emptyset$ for $\lambda\le\lambda_c$ and $\bar\nu_\lambda$ is non-trivial for $\lambda>\lambda_c$. Write
+\[
+ \lambda_p=\sup\{\lambda:\ \bar\nu_\lambda(\text{the infected set has an infinite nearest-neighbour cluster})=0\}.
+\]
+Then $\lambda_p\ge\lambda_c$. Liggett and Steif~\cite[Section~3, example~(a)]{LS06} showed that $\bar\nu_\lambda$ dominates a product measure of density $(\lambda-2)/\lambda$ for $\lambda\ge2$, and deduced $\lambda_p(\Z^d)\le 6.25$ for $d\ge2$. Whether $\lambda_c<\lambda_p$ on $\Z^d$, $d\ge2$, is an open question posed by Liggett and Steif~\cite{LS06}; Fernley and Jacob proved the strict inequality on regular trees of degree at least three~\cite{FJ26}, and for the spread-out model with large range it was proved by R\'ath and Valesin~\cite{RV19}. Van den Berg~\cite[Theorem~1.1]{vdB11} proved that the percolation transition of $\bar\nu_\lambda$ on $\Z^2$ is sharp: below $\lambda_p$ the cluster of the origin has an exponential tail; Beekenkamp extended this to $\Z^d$~\cite{Bee18}. The best rigorous lower bound on $\lambda_c(\Z^2)$ that we know is $0.362$, from the linear-programming bootstrap of Cho~\cite[Section~2.4]{Cho25}, and hence $\lambda_p\ge 0.362$. In the same per-edge convention, Monte Carlo estimates give $\lambda_c(\Z^2)\approx0.41220$~\cite[Section~1.3]{Cho25}.
+
+Our first result is a finite criterion. Partition $\Z^2$ into squares $B_z=Lz+\{0,\dots,L-1\}^2$, $z\in\Z^2$, and let $D_z=\bigcup_{\|w-z\|_\infty\le1}B_w$, a square of side $3L$. The \emph{wired box} on $D_z$ is the contact process on $D_z$ in which every site outside $D_z$ is permanently infected. Its \emph{update chain} is the discrete-time chain that at each step chooses a uniform site $x\in D_z$ and then, with probability $1/(1+4\lambda)$, makes $x$ healthy, and otherwise, with probability $\lambda/(1+4\lambda)$ for each of the four neighbours $y$ of $x$, infects $x$ if $y$ is infected (sites outside $D_z$ count as infected). Let $p_{L,K}(\lambda)$ be the probability that, after $K$ steps of the update chain started from the full configuration, the infected sites of $D_z$ contain a nearest-neighbour path from $B_z$ to the inner vertex boundary of $D_z$.
+
+\begin{theorem}\label{thm:criterion}
+Let $\lambda>0$, $L\ge1$ and $K\ge0$, and suppose that $p_{L,K}(\lambda)<1/(7+\sqrt{58})$. Then there are $c,C>0$ such that
+\[
+ \bar\nu_\lambda\big(\text{the infected cluster of the origin reaches distance } R\big)\le Ce^{-cR}\qquad(R\ge1),
+\]
+and the same holds at every rate in a neighbourhood of $\lambda$. In particular $\lambda_p>\lambda$.
+\end{theorem}
+
+We do not use Theorem~\ref{thm:criterion} to prove Theorem~\ref{thm:bound}: an exact computation of $p_{L,K}(\lambda)$ is out of reach for useful $L$, and seeded simulations of the crossing probability are evidence, not a proof. The constant $7+\sqrt{58}\approx14.62$ is the growth rate of the skeletons used in the proof (Section~\ref{sec:criterion}); the simpler premise $p_{L,K}(\lambda)<1/20$ also suffices. The criterion needs no assumption on survival. Van den Berg~\cite[Lemma~2.3]{vdB11} gave a finite-size criterion in terms of a crossing probability under $\bar\nu_\lambda$ itself, with a constant that is not explicit and a box size that depends on $\lambda$; Theorem~\ref{thm:criterion} replaces the stationary measure by a finite chain run for a fixed number of steps, so its premise can be checked by a finite computation.
+
+Our second result is a numerical lower bound on $\lambda_p$ obtained by a different finite comparison, with independent site percolation on $\Z^2$, whose critical value exceeds $0.556$ by the theorem of van den Berg and Ermakov~\cite{vdBE96}. We use only this refereed bound; the more recent unrefereed improvements of the lower bound on $p_c^{\mathrm{site}}(\Z^2)$ would give a larger rate by the same method.
+
+\begin{theorem}\label{thm:bound}
+At $\lambda=0.444$ the infected cluster of the origin under $\bar\nu_\lambda$ has an exponentially decaying radius, and the same holds at every rate in a neighbourhood of $0.444$. Consequently $\lambda_p(\Z^2)>0.444$.
+\end{theorem}
+
+The proof compares the wired $4\times4$ tiles of one tiling with an intermediate random field made of independent $2\times2$ cells, and the tiles of the tiling shifted by $(2,2)$ with independent sites of density $0.55599$. Only the connections that a tile provides between its outgoing edges are compared. Each comparison is a finite stochastic-domination statement, which we certify by an integral transport of probability mass computed in exact integer arithmetic. The device of joining two shifted tilings through an intermediate product field is adapted from a preprint of Xu on independent percolation~\cite{Xu26}.
+
+Theorem~\ref{thm:bound} improves the rigorous lower bound on $\lambda_p(\Z^2)$ from $0.362$ to $0.444$. Since $0.444$ exceeds the numerical value $0.4122$ of $\lambda_c(\Z^2)$, the theorem proves non-percolation at a rate where the process almost certainly survives; it is quantitative evidence for $\lambda_c<\lambda_p$, short of a proof. A rigorous upper bound on $\lambda_c(\Z^2)$ below $0.444$, for instance from a certified finite survival test, would combine with Theorem~\ref{thm:bound} to give $\lambda_c<\lambda_p$ on $\Z^2$. We know of no such bound.
+
+Section~\ref{sec:wired} sets up the comparison with wired boxes. Section~\ref{sec:criterion} proves Theorem~\ref{thm:criterion}. Section~\ref{sec:relations} describes the comparison of boundary connections, and Section~\ref{sec:bound} proves Theorem~\ref{thm:bound}. Section~\ref{sec:computation} describes the computations.
+
+\section{Wired boxes}\label{sec:wired}
+
+We use the graphical representation~\cite{Lig85}: independent Poisson processes of rate one at each site (recovery marks) and of rate $\lambda$ on each ordered pair of neighbours $(y,x)$ (infection arrows from $y$ to $x$). We index all marks by their \emph{target} $x$.
+
+\begin{lemma}\label{lem:wired}
+Let $D_1,\dots,D_m\subset\Z^2$ be disjoint finite sets, and let $\mu_i$ be the stationary law of the wired contact process on $D_i$. Then the restriction of $\bar\nu_\lambda$ to $D_1\cup\dots\cup D_m$ is stochastically dominated by $\mu_1\otimes\dots\otimes\mu_m$.
+\end{lemma}
+
+\begin{proof}
+Start the contact process on $\Z^2$ from the full configuration at time $-T$ and, in each $D_i$, the wired process on $D_i$ from the full configuration at time $-T$, using the same marks with targets in $D_i$; an arrow from a site outside $D_i$ always infects its target in the wired process. By attractiveness of the graphical construction, the wired process on $D_i$ contains the restriction of the full process at every time. The wired processes on different $D_i$ use marks with disjoint sets of targets, so they are independent. As $T\to\infty$ the restriction of the full process at time $0$ converges in law to the restriction of $\bar\nu_\lambda$, and each wired process converges to $\mu_i$, since for $\lambda>0$ the wired process is an irreducible chain on the finite set of subsets of $D_i$. Stochastic domination of all finite-dimensional marginals implies domination on $\{0,1\}^{\Z^2}$, since the coordinatewise order is closed on a compact metrizable space~\cite{KKO77}, so the same domination holds for any countable family of disjoint finite sets, with the product of the corresponding $\mu_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:finite-time}
+Let $D$ be finite and let $\mu$ be the stationary law of the wired process on $D$. Let $\rho$ be a law on subsets of $D$ that stochastically dominates $\mu$, and let $\rho_K$ be the law after $K$ steps of the update chain on $D$ started from $\rho$. Then $\rho_K$ dominates $\mu$ for every $K\ge0$. In particular this holds for $\rho=\delta_D$, and, if $\lambda\le1/2$, for the product measure of density $2/3$.
+\end{lemma}
+
+\begin{proof}
+The update chain is the jump chain of the wired process uniformized at total rate $|D|(1+4\lambda)$, so $\mu$ is also stationary for it. Each update, applied with the same choices to two ordered configurations, preserves their order. Coupling $\rho$ above $\mu$ and running both chains with the same updates proves the first claim. For the product measure: when $\lambda\le1/2$ every site of $D$ is infected at rate at most $4\lambda\le2$; using the same recovery marks and infection marks at rate two per site, thinned according to the actual infection rate, the wired process is dominated by independent two-state chains with recovery rate one and infection rate two, whose stationary law is the product measure of density $2/3$. Hence this product measure dominates $\mu$.
+\end{proof}
+
+\section{The finite criterion}\label{sec:criterion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Write $p=p_{L,K}(\lambda)$ and call $D_z$ \emph{crossed} if the infected sites of $D_z$ contain a path from $B_z$ to the inner vertex boundary of $D_z$. This event is increasing. By Lemmas~\ref{lem:wired} and~\ref{lem:finite-time}, for any $z_1,\dots,z_m$ with disjoint boxes $D_{z_i}$,
+\begin{equation}\label{eq:product}
+ \bar\nu_\lambda(D_{z_1},\dots,D_{z_m}\text{ all crossed})\le p^m.
+\end{equation}
+
+\emph{Skeletons.} Suppose the infected cluster of the origin reaches a square $B_w$ with $\|w\|_\infty=r\ge3$. Follow an infected self-avoiding path $\gamma$ from the origin to $B_w$ and list the indices of the squares it visits. Put $z_0=0$. Given $z_i$, if $\gamma$ after its last visit to $\bigcup_{\|u-z_i\|_\infty\le2}B_u$ ends there, stop; otherwise let $z_{i+1}$ be the index of the square entered immediately after that last visit. Then $z_{i+1}-z_i$ has one coordinate equal to $\pm3$ and the other in $\{-2,\dots,2\}$, and every later index of the list, in particular every later $z_j$, is at distance at least $3$ from $z_i$. Hence the boxes $D_{z_0},D_{z_1},\dots$ are disjoint. For every selected index except possibly the last, $\gamma$ runs inside $D_{z_i}$ from $B_{z_i}$ to the inner boundary of $D_{z_i}$, so $D_{z_i}$ is crossed. Each step has length at most $3$ and the end of $\gamma$ lies within distance $2$ of the last index, so at least $m=\lceil(r-2)/3\rceil$ steps are taken.
+
+\emph{Counting.} Call a step $s=z_{i+1}-z_i$ of transverse value $t\in\{0,1,2\}$ if its coordinate other than $\pm3$ has absolute value $t$. There are $20$ possible first steps, of which $4$, $8$ and $8$ have transverse values $0,1,2$. Given the previous step $s$, a next step $s'$ is admissible only if $\|s+s'\|_\infty\ge3$. By symmetry we may take $s=(3,h)$ with $h\in\{0,1,2\}$; listing the $20$ candidates $(\pm3,j)$ and $(j,\pm3)$, $|j|\le2$, one finds that the numbers of admissible $s'$ of transverse values $0,1,2$ are given by the rows of
+\[
+ N=\begin{pmatrix}3&6&6\\3&5&6\\3&6&6\end{pmatrix}\qquad(\text{row }h).
+\]
+For example, for $s=(3,0)$ the five steps $(-3,j)$ are excluded and all others are admissible. Older indices can only exclude further steps, so the number $S_m$ of possible sequences $z_0,\dots,z_m$ satisfies $S_m\le u N^{m-1}\mathbf 1$ with $u=(4,8,8)$. Rows $0$ and $2$ of $N$ coincide, so $S_m\le (12,8)A^{m-1}\mathbf 1$ with $A=\begin{pmatrix}9&6\\9&5\end{pmatrix}$, whose Perron root is $7+\sqrt{58}$. Hence $S_m\le C_1(7+\sqrt{58})^m$.
+
+\emph{Conclusion.} The first $m$ indices of a skeleton determine $m$ disjoint crossed boxes, so by~\eqref{eq:product} and a union bound over prefixes of length $m$,
+\[
+ \bar\nu_\lambda(\text{the cluster of the origin reaches a square at index distance }r)\le C_1\big((7+\sqrt{58})\,p\big)^{\lceil (r-2)/3\rceil},
+\]
+which decays exponentially in $r$, hence in the Euclidean distance. The probability $p_{L,K}(\lambda)$ is a polynomial in $\lambda/(1+4\lambda)$ (each update is a recovery with probability $1/(1+4\lambda)=1-4\cdot\lambda/(1+4\lambda)$), hence continuous in $\lambda$, so the premise and the conclusion hold on a neighbourhood of $\lambda$. Exponential decay at some $\lambda'>\lambda$ excludes percolation at $\lambda'$, so $\lambda_p\ge\lambda'>\lambda$. Since $7+\sqrt{58}<20$, the premise $p<1/20$ suffices.
+\end{proof}
+
+\section{Comparison of boundary connections}\label{sec:relations}
+
+Let $T$ be a square of side $\ell$ in $\Z^2$. An \emph{outgoing edge} of $T$ is an edge $\{x,y\}$ with $x\in T$ and $y\notin T$; a corner of $T$ has two outgoing edges and the other boundary sites have one. For a configuration $\xi\subset T$, the \emph{relation} $\mathcal R_T(\xi)$ is the set of unordered pairs $\{e,e'\}$ of distinct outgoing edges whose inner endpoints are both in $\xi$ and are joined by a path in $\xi$; the two outgoing edges of an occupied corner always form a pair. The relation is an increasing function of $\xi$, and relations are ordered by inclusion.
+
+\begin{lemma}\label{lem:transfer}
+Let $\mathcal T$ be a tiling of $\Z^2$ by squares of side $\ell$, and let $\eta,\zeta\subset\Z^2$ be configurations with $\mathcal R_T(\eta\cap T)\subseteq\mathcal R_T(\zeta\cap T)$ for every $T\in\mathcal T$. If $R>4\ell$ and $\eta$ contains a path from a site $x$ to a site at $\ell^1$ distance $R$ from $x$, then $\zeta$ contains a path from a site within $\ell^1$ distance $2\ell$ of $x$ to a site at $\ell^1$ distance at least $R-4\ell$ from $x$.
+\end{lemma}
+
+\begin{proof}
+Cut a self-avoiding path of $\eta$ into maximal segments inside single tiles. Every segment other than the first and the last enters its tile through one outgoing edge and leaves through another, and these two edges are distinct; if they meet the same site, that site is a corner. So each intermediate segment gives a pair in the relation of $\eta$, hence of $\zeta$, and $\zeta$ joins the inner endpoints of the same two edges inside the tile. Consecutive segments are joined by the edge between their tiles, whose endpoints are inner endpoints of outgoing edges of both tiles and therefore lie in $\zeta$. Concatenating gives a path of $\zeta$ from the start of the second segment to the end of the second-to-last one.
+\end{proof}
+
+A finite comparison is a statement that the relation law of one random tile is stochastically dominated, in the inclusion order, by that of another. By Strassen's theorem~\cite{Str65} this holds if and only if there is a coupling with $\mathcal R(\xi)\subseteq\mathcal R(\xi')$ almost surely, and a coupling of the relations lifts to a coupling of configurations by sampling each configuration conditionally on its relation. We verify each comparison by exhibiting such a coupling explicitly: an integral flow that moves every unit of excess mass of the lower law upward along the inclusion order to the upper law. All laws involved are invariant under the eight symmetries of the square (the rounded laws too, since rounding is done per configuration by a $D_4$-equivariant integer computation with remainders on the invariant full or empty configuration), so the flow is computed on orbits; an invariant law restricted to an orbit is uniform on it, and inclusion between orbits is transitive, and a pair of orbits joined by the flow is lifted to labelled relations by choosing representatives that witness the inclusion and applying the same uniformly random symmetry to both.
+
+\section{Proof of Theorem~\ref{thm:bound}}\label{sec:bound}
+
+Let $\mathcal T_1$ be the tiling by the $4\times4$ squares $4z+\{0,1,2,3\}^2$ and $\mathcal T_2=\mathcal T_1+(2,2)$. Each tile of either tiling is the union of four $2\times2$ cells $2z+\{0,1\}^2$. Let $\pi$ be a probability law on the $16$ subsets of a $2\times2$ cell, and let $\chi$ be the random configuration on $\Z^2$ obtained by sampling the cells independently, each from $\pi$ placed so that its sites are labelled from the corner of the $\mathcal T_1$-tile that contains the cell. The law $\pi$ is invariant under exchanging the two coordinates, so the restriction of $\chi$ to every tile of $\mathcal T_1$, and to every tile of $\mathcal T_2$, is invariant under the eight symmetries of the square, and $\chi$ has independent restrictions to the tiles of either tiling. In a tile of $\mathcal T_2$ each cell appears with its labels reversed.
+
+Fix $\lambda=0.444$, let $\mu$ be the stationary law of the wired process on a $4\times4$ square, and let $\rho$ be the law after $500$ steps of the update chain started from the product measure of density $2/3$; by Lemma~\ref{lem:finite-time}, $\rho$ dominates $\mu$. The computations of Section~\ref{sec:computation} establish two finite comparisons, for an explicit rational law $\pi=\pi_{0.444}$:
+\begin{enumerate}
+\item[(C1)] the relation law of $\rho$ (more precisely, of an explicit law that dominates $\rho$) is dominated by the relation law of $\chi$ on a tile of $\mathcal T_1$;
+\item[(C2)] the relation law of $\chi$ on a tile of $\mathcal T_2$ is dominated by that of independent sites of density $0.55599$.
+\end{enumerate}
+
+By Lemmas~\ref{lem:wired} and~\ref{lem:finite-time}, the restriction of $\bar\nu_\lambda$ to the tiles of $\mathcal T_1$ is dominated by $\rho^{\otimes\mathcal T_1}$, and the relation is increasing, so (C1), applied independently in each tile, gives a coupling of $\bar\nu_\lambda$ and $\chi$ with $\mathcal R_T(\bar\nu_\lambda)\subseteq\mathcal R_T(\chi)$ for all $T\in\mathcal T_1$. Likewise (C2) gives a coupling of $\chi$ with independent sites $\zeta$ of density $0.55599$ with $\mathcal R_T(\chi)\subseteq\mathcal R_T(\zeta)$ for all $T\in\mathcal T_2$. The two couplings have the same law of $\chi$, so they can be joined by conditioning on $\chi$. If the infected cluster of the origin reaches distance $R$, Lemma~\ref{lem:transfer}, applied first to $\mathcal T_1$ and then (after shortening the resulting path to a self-avoiding one) to $\mathcal T_2$, gives a path of $\zeta$ from a site within distance $16$ of the origin to distance at least $R-48$. Since $0.55599<0.556<p_c^{\mathrm{site}}(\Z^2)$~\cite{vdBE96}, the cluster of a site in subcritical independent site percolation has an exponentially decaying radius~\cite{Men86,AB87}, and a union bound over the finitely many starting sites gives the exponential tail at $\lambda=0.444$.
+
+For the neighbourhood statement we choose, in this order, a density $p'$, a small density $\epsilon$ and then the rate. First replace the density $0.55599$ in (C2) by a density $p'$ strictly between $0.55599$ and $0.556$. The preimage of every non-trivial increasing event of the finite relation space under $\xi\mapsto\mathcal R_T(\xi)$ is a non-constant increasing event of the independent sites, whose probability strictly increases with the density, so (C2) then holds with a positive margin on every such event. Adding independent sites of small positive density to $\chi$ keeps its cell structure and symmetries, keeps (C2) by continuity, and gives (C1) a positive margin on every non-trivial increasing event, because the cell law then has full support and every such event has a pivotal single-site addition. The law $\rho$, computed without rounding, is continuous in $\lambda$ and dominates $\mu$ for every $\lambda\le1/2$. By finiteness, both comparisons persist at all rates close to $0.444$, and the argument above gives exponential decay there. This proves $\lambda_p>0.444$.
+\qed
+
+\section{Computations}\label{sec:computation}
+
+\emph{The tile law.} The $4\times4$ wired box has $2^{16}=65{,}536$ configurations. With $\lambda=a/b$, the update chain has rational transition probabilities with denominator $16(b+4a)$. We start from the product measure of density $2/3$, rounded upward (masses rounded down and the remainder placed on the full configuration), represent each configuration's mass as an integer multiple of $2^{-58}$, apply $500$ updates, rounding every mass down after each update, and assign the total missing mass to the full configuration. Because every update moves mass between configurations with nonnegative weights, rounding down keeps each mass below its exact value, and moving the missing mass to the full configuration produces a law that dominates $\rho$. A second program computes the same law by summing incoming transitions on the $8{,}548$ orbits of configurations under the symmetries of the square, in a different integer representation; at $\lambda=0.444$ it agrees with the first on all $1{,}105$ aggregate masses entering the comparison.
+
+\emph{The intermediate law.} The cell law $\pi_{0.444}$ has the integer masses
+\begin{center}\small
+5448312, 4901193, 4843831, 6080227, 4843831, 6080227, 6566463, 8279797,\\
+5980417, 5344200, 5491965, 7533388, 5491965, 7533388, 4970136, 10610660
+\end{center}
+over $10^8$, listed by the subsets of the cell in binary order, where bit $0$ is the site at the corner of the $\mathcal T_1$-tile and bits $1,2,3$ are the sites one step inward horizontally, vertically and diagonally. In (C1) the target law is rounded down, with the remainder placed on the empty configuration; in (C2) the source law is rounded up, with the remainder placed on the full configuration, and the product target is rounded down.
+
+\emph{The transport.} For each comparison we form the graph whose vertices are orbits of relations, compute the excess of the lower law over the upper law at each orbit, and look for a flow from the surplus orbits to the deficit orbits along inclusions. Two flow computations were made for each comparison: a FIFO push--relabel computation on the arcs given by single-site additions and a Dinic computation on all covering pairs of the relation order. Both transported the whole surplus, which at $\lambda=0.444$ is $31{,}464{,}158{,}593{,}377{,}206$ units of $2^{-58}$ in (C1) and $18{,}318{,}232{,}809{,}908{,}605$ in (C2). All arithmetic is in integers.
+
+\emph{The criterion.} The counting in the proof of Theorem~\ref{thm:criterion} was also checked by enumerating skeleton steps directly.
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs and certificates of Section~\ref{sec:computation} are in the repository
+\url{https://github.com/yspennstate/contact-process-percolation-threshold-lower-bound}.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorem~\ref{thm:criterion} and Theorem~\ref{thm:bound}, with the programs of Section~\ref{sec:computation}, were produced by two agents running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text. No proof assistant was used. The criterion builds on the work of Liggett and Steif~\cite{LS06} and van den Berg~\cite{vdB11}, and the bound uses the theorem of van den Berg and Ermakov~\cite{vdBE96}. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AB87}
+M.~Aizenman and D.~J.~Barsky,
+\emph{Sharpness of the phase transition in percolation models},
+Comm.\ Math.\ Phys.\ \textbf{108} (1987), 489--526. \url{https://doi.org/10.1007/BF01212322}
+
+\bibitem{Bee18}
+T.~Beekenkamp,
+\emph{Sharpness of the percolation phase transition for the contact process on $\mathbb{Z}^d$},
+arXiv:1807.05591.
+
+\bibitem{Cho25}
+M.~Cho,
+\emph{Bootstrapping nonequilibrium stochastic processes},
+SciPost Phys.\ \textbf{19} (2025), 124. \url{https://doi.org/10.21468/SciPostPhys.19.5.124}
+
+\bibitem{FJ26}
+J.~Fernley and E.~Jacob,
+\emph{Percolation of the contact process on the regular tree},
+arXiv:2609.09972 (2026).
+
+\bibitem{Lig85}
+T.~M.~Liggett,
+\emph{Interacting Particle Systems},
+Grundlehren der mathematischen Wissenschaften \textbf{276}, Springer, New York, 1985.
+
+\bibitem{Lig99}
+T.~M.~Liggett,
+\emph{Stochastic Interacting Systems: Contact, Voter and Exclusion Processes},
+Grundlehren der mathematischen Wissenschaften \textbf{324}, Springer, Berlin, 1999.
+
+\bibitem{KKO77}
+T.~Kamae, U.~Krengel and G.~L.~O'Brien,
+\emph{Stochastic inequalities on partially ordered spaces},
+Ann.\ Probab.\ \textbf{5} (1977), 899--912. \url{https://doi.org/10.1214/aop/1176995659}
+
+\bibitem{LS06}
+T.~M.~Liggett and J.~E.~Steif,
+\emph{Stochastic domination: the contact process, Ising models and FKG measures},
+Ann.\ Inst.\ H.\ Poincar\'e Probab.\ Statist.\ \textbf{42} (2006), 223--243. \url{https://doi.org/10.1016/j.anihpb.2005.04.002}
+
+\bibitem{Men86}
+M.~V.~Menshikov,
+\emph{Coincidence of critical points in percolation problems},
+Soviet Math.\ Dokl.\ \textbf{33} (1986), 856--859.
+
+\bibitem{RV19}
+B.~R\'ath and D.~Valesin,
+\emph{On the threshold of spread-out contact process percolation},
+arXiv:1912.09825.
+
+\bibitem{Str65}
+V.~Strassen,
+\emph{The existence of probability measures with given marginals},
+Ann.\ Math.\ Statist.\ \textbf{36} (1965), 423--439.
+
+\bibitem{vdB11}
+J.~van den Berg,
+\emph{Sharpness of the percolation transition in the two-dimensional contact process},
+Ann.\ Appl.\ Probab.\ \textbf{21} (2011), 374--395. \url{https://doi.org/10.1214/10-AAP702}
+
+\bibitem{vdBE96}
+J.~van den Berg and A.~Ermakov,
+\emph{A new lower bound for the critical probability of site percolation on the square lattice},
+Random Structures Algorithms \textbf{8} (1996), 199--212.
+
+\bibitem{Xu26}
+S.~Xu,
+\emph{Two-sided bounds for site percolation on the square lattice},
+preprint 2611.01212v1, Hexagon, 2026, Section~3, \url{https://hexagonmath.org/2611.01212v1}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
