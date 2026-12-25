@@ -1,5 +1,7 @@
 # A finite criterion for non-percolation of the planar contact process and the bound lambda_p > 0.444
 
+Zenodo: [doi:10.5281/zenodo.24944212](https://doi.org/10.5281/zenodo.24944212) (all versions).
+
 Yitzchak Shmalo
 
 `main.tex` and `main.pdf` are the paper. `code/` and `data/` hold the computations of Section 6.
