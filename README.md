@@ -4,7 +4,7 @@ Zenodo: [doi:10.5281/zenodo.24944212](https://doi.org/10.5281/zenodo.24944212) (
 
 Yitzchak Shmalo
 
-`main.tex` and `main.pdf` are the paper. `code/` and `data/` hold the computations of Section 6.
+`main.tex` and [`main.pdf`](main.pdf) are the paper. `code/` and `data/` hold the computations of Section 6.
 
 - `code/skeleton.py` enumerates the skeleton steps of the proof of Theorem 1.1; output `data/skeleton.txt`.
 - `code/boundary_relations.cpp` computes the rounded 4x4 wired-tile law after 500 updates from the upward-rounded product measure of density 2/3; `boundary_relations 4 444 1000 500 --source src.tsv` writes the source relation masses.
